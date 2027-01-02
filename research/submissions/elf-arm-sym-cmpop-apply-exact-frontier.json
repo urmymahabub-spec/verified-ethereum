@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Elf Arm symbolic CmpOp.apply exact frontier: eq/ult/addC/addV/subV iff at W32/W64, W32 high-half blindness, trichotomy (formal)",
+  "claim": "Contribution.result proves, over the pinned declaration NativeRustcArm.CmpOp.apply (Elf.Arm.Sym.Basic, imported through Elf.Arm.Sym.Exec, at leanVM@10faa2fcad8f, policy v7, the AArch64 symbolic executor's comparison value at register width W32 or W64), for every width w and 64-bit x, y: (1) apply .eq w x y = true iff x and y agree modulo 2^w.bits; (2) apply .ult w x y = true iff x mod 2^w.bits < y mod 2^w.bits; (3) apply .addC w x y = true iff 2^w.bits ≤ (x mod 2^w.bits) + (y mod 2^w.bits), the unsigned carry out of the width; (4) apply .addV w x y = true iff the signed sum of the low w.bits of x and y lies outside [-2^(w.bits-1), 2^(w.bits-1)); (5) apply .subV w x y = true iff the signed difference of the low w.bits of x and y lies outside the same interval; (6) at W32 every comparison depends only on the low 32 bits: operands agreeing modulo 2^32 give the same value for all five operations; (7) exactly one of ult x y, eq x y, ult y x holds at each width; (8) the width matters sharply: some x, y are equal and not less at W32 yet unequal and less at W64. Baseline-only root, no auxiliary definitions in the statement.",
+  "novelty": "Body+title full-history dedup 2027-01-02 in MuncleUscles/verified-ethereum (GitHub search, no in:title): slug 0, CmpOp.apply 0, NativeRustcArm.CmpOp 0, CmpOp 0, addC 0, addV 0, subV 0, Elf.Arm.Sym.Basic 0. The symbolic executor's comparison operations have no card in this track: the nearest comparison cards are the closed Kraken AArch64 SUBS/CondCode NZCV dichotomy cards #3556/#4171, which characterize Kraken's machine flags after a subtraction, not the symbolic executor's CmpOp.apply values, and state no W32/W64 iff for eq, ult, addC, addV or subV. This card packages all five operations at both widths into exact iff conditions on the operands' low bits, the W32 high-half blindness for every operation, the exclusive trichotomy, and a sharp width-separating witness pair.",
+  "prior_art": [
+    {
+      "reference": "closed #3556/#4171 Kraken AArch64 SUBS/CondCode exact dichotomy: NZCV after subtraction decides unsigned and signed comparisons",
+      "relationship": "Those cards are about Kraken's AArch64 machine flags (CondCode/NZCV) after SUBS. This card is about the leanVM symbolic executor's pinned NativeRustcArm.CmpOp.apply, a different declaration in Elf.Arm.Sym.Basic, and characterizes all five of its operations (eq, ult, addC, addV, subV) at W32 and W64, which the flag cards do not state."
+    },
+    {
+      "reference": "closed #6637 Elf Arm symbolic-executor litInt exact frontier (import Elf.Arm.Sym.Exec)",
+      "relationship": "The nearest Elf.Arm.Sym card, about the signed literal reading litInt in the same symbolic executor; it also establishes the Elf.Arm.Sym.Exec import is verifier-reachable at the pinned commit. It states no comparison-operation law; clauses 1-8 here are about CmpOp.apply only."
+    },
+    {
+      "reference": "upstream Elf.Arm.Sym.Basic CmpOp.apply / Sym.low definitions (pinned leanVM@10faa2fcad8f) and Elf.Arm.Sym.Types CmpOp",
+      "relationship": "Upstream defines CmpOp.apply by the five width-truncated comparisons and uses it in Sym.eval, but proves no iff characterization, no W32 blindness law, no trichotomy and no width-separating witness. Clauses 1-8 are not stated upstream."
+    }
+  ],
+  "research_direction": "leanVM Elf AArch64 symbolic executor: exact NativeRustcArm.CmpOp.apply comparison frontier at Elf.Arm.Sym.Basic",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://ethpq.org",
+        "title": "ethpq.org research tracks",
+        "relationship": "Track territory and objective for this submission.",
+        "priority_evidence": "No result of this family is stated there; see prior_art for nearest in-track cards.",
+        "authors": [
+          "ethpq.org contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/elf/Elf/Arm/Sym/Basic.lean",
+        "title": "Elf.Arm.Sym.Basic pinned symbolic-executor definitions (policy v7)",
+        "relationship": "Defines NativeRustcArm.CmpOp.apply and Sym.low; CmpOp.apply is the pinned declaration characterized in every clause, imported through Elf.Arm.Sym.Exec.",
+        "priority_evidence": "The pinned module defines CmpOp.apply but proves no eq/ult/addC/addV/subV iff, blindness, trichotomy or width-witness characterization.",
+        "authors": [
+          "leanEthereum contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Built 2027-01-02 as a verified-ethereum reserve in a family distinct from Guest.Prover and from credited/rejected families. Policy v7 targetRoots include Elf; Elf.Arm.Sym.Exec public-imports Elf.Arm.Sym.Basic and was verifier-loaded in closed #6637 at leanVM@10faa2fcad8f. Full-history body+title dedup found CmpOp.apply, CmpOp, addC, addV, subV and the slug all at 0, so the five comparison operations' exact iff frontier at both register widths was packaged into a 1485-byte baseline-only root with W32 blindness, exclusive trichotomy and a sharp width-separating witness."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/elf-arm-sym-cmpop-apply-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, bundle imports [Elf.Arm.Sym.Exec] (pinned leanVM@10faa2fcad8f, policy v7); proof source has no import lines and defines Contribution.result inside namespace Contribution. Locally verified 2027-01-02 by assembling a verbatim stub of the pinned MemWidth/RegWidth/CmpOp/Sym.low/CmpOp.apply declarations (with Kraken BitVec.unsigned/signed/take) with the proof and running lean --trust=0: exit 0, no warnings; #print axioms Contribution.result = propext, Classical.choice, Quot.sound; no sorry, native_decide or bv_decide. Root theorem signature 1485 bytes, 8 clauses; triviality probe: 0 of 8 clauses closed by decide/rfl/simp/omega alone."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x464867f43958BD60A52A3B0CE5021A057bb08AA1",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Rescanned policy-reachable verified-ethereum modules for a reserve family distinct from Guest.Prover and from credited/rejected families, rejected occupied and framing/codec/sequential/census families on full-history body+title dedup, found the Elf AArch64 symbolic executor's CmpOp.apply uncharacterized, designed the baseline-only exact package, wrote and locally verified the Lean proof against a verbatim pinned-declaration stub."
+  },
+  "limitations": "The frontier is about the pinned CmpOp.apply in isolation: operands are arbitrary 64-bit values at register width W32 or W64, and clauses 1-8 characterize the five comparison values, W32 high-half blindness, trichotomy and width separation. It does not state symbolic-executor soundness, Kraken NZCV flag values, condition-code evaluation, or any property of BinOp/UnOp or of whole basic blocks."
+}
